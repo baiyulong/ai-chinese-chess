@@ -126,6 +126,7 @@
         showHints: true,    // 显示可走点
         showLastMove: true, // 显示上一步标记
         interactive: true,
+        pieceStyle: 'kaiti', // 棋子字体：kaiti / song / li
         onSelect: null,     // (row, col) => void
         onMove: null        // (from, to) => void
       }, options || {});
@@ -323,9 +324,15 @@
         stroke: isRed ? t.redStroke : t.blackStroke, 'stroke-width': 0.7, opacity: 0.5
       }));
       // 文字
+      const fontFamilies = {
+        kaiti: "'STKaiti', 'KaiTi', '楷体', 'KaiTi_GB2312', serif",
+        song: "'STSong', 'SimSun', '宋体', 'Songti SC', serif",
+        li: "'STLiti', 'LiSu', '隶书', 'STLiti', serif"
+      };
+      const ff = fontFamilies[this.options.pieceStyle] || fontFamilies.kaiti;
       g.appendChild(el('text', {
         x: 0, y: 1,
-        'font-family': "'STKaiti', 'KaiTi', 'serif', sans-serif",
+        'font-family': ff,
         'font-size': 22, 'font-weight': 'bold',
         'text-anchor': 'middle', 'dominant-baseline': 'central',
         fill: isRed ? t.redText : t.blackText
@@ -560,6 +567,11 @@
     setShowLastMove(show) {
       this.options.showLastMove = show;
       this._renderOverlay();
+    }
+
+    setPieceStyle(style) {
+      this.options.pieceStyle = style;
+      this._renderPieces();
     }
   }
 
