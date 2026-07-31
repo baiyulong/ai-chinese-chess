@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>中国象棋 · 联网对战</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="app">
+
+    <!-- ============ 主菜单 ============ -->
+    <section id="screen-menu" class="screen active">
+      <header class="app-header">
+        <div class="logo">
+          <span class="logo-char red">帥</span>
+          <span class="logo-char black">將</span>
+        </div>
+        <h1>中国象棋</h1>
+        <p class="tagline">规则严谨 · 走子流畅 · 完整玩法</p>
+      </header>
+
+      <div class="menu-grid">
+        <button id="btn-mode-ai" class="menu-card red-accent">
+          <div class="menu-icon">🎯</div>
+          <div class="menu-title">人机对战</div>
+          <div class="menu-desc">三档难度 AI（入门 / 进阶 / 大师）</div>
+        </button>
+        <button id="btn-mode-local" class="menu-card">
+          <div class="menu-icon">👥</div>
+          <div class="menu-title">本地双人</div>
+          <div class="menu-desc">同一设备双人对战</div>
+        </button>
+        <button id="btn-mode-endgame" class="menu-card gold-accent">
+          <div class="menu-icon">🏆</div>
+          <div class="menu-title">残局闯关</div>
+          <div class="menu-desc">预设残局，N 步内将死</div>
+        </button>
+        <button id="btn-mode-online" class="menu-card">
+          <div class="menu-icon">🌐</div>
+          <div class="menu-title">联机对战</div>
+          <div class="menu-desc">同机模拟（暂未联网）</div>
+        </button>
+      </div>
+
+      <div class="menu-actions">
+        <button id="btn-records" class="btn btn-ghost">对局记录</button>
+        <button id="btn-settings" class="btn btn-ghost">设置</button>
+        <button id="btn-about" class="btn btn-ghost">关于</button>
+      </div>
+
+      <footer class="app-footer">基于 PRD 规则实现 · 完整棋规引擎 · 单元测试覆盖</footer>
+    </section>
+
+    <!-- ============ AI 难度选择 ============ -->
+    <section id="screen-ai-setup" class="screen">
+      <header class="screen-header">
+        <button class="btn-icon back" id="ai-back">←</button>
+        <h2>人机对战</h2>
+      </header>
+      <div class="setup-panel">
+        <h3>选择难度</h3>
+        <div class="difficulty-row">
+          <button class="difficulty-btn" data-diff="easy">
+            <div class="diff-name">入门</div>
+            <div class="diff-info">深度 2 · 偶尔失误</div>
+          </button>
+          <button class="difficulty-btn selected" data-diff="medium">
+            <div class="diff-name">进阶</div>
+            <div class="diff-info">深度 4 · 策略稳健</div>
+          </button>
+          <button class="difficulty-btn" data-diff="hard">
+            <div class="diff-name">大师</div>
+            <div class="diff-info">深度 6 · 难以战胜</div>
+          </button>
+        </div>
+
+        <h3>选择执方</h3>
+        <select id="ai-side-select" class="select">
+          <option value="red">玩家执红（先手）</option>
+          <option value="black">玩家执黑（后手）</option>
+          <option value="random">随机分配</option>
+        </select>
+
+        <button id="ai-start" class="btn btn-primary btn-lg">开始对局</button>
+      </div>
+    </section>
+
+    <!-- ============ 残局列表 ============ -->
+    <section id="screen-endgame-list" class="screen">
+      <header class="screen-header">
+        <button class="btn-icon back" id="endgame-back">←</button>
+        <h2>残局闯关</h2>
+      </header>
+      <div id="endgame-list" class="endgame-list"></div>
+    </section>
+
+    <!-- ============ 对局记录 ============ -->
+    <section id="screen-records" class="screen">
+      <header class="screen-header">
+        <button class="btn-icon back" id="records-back">←</button>
+        <h2>对局记录</h2>
+      </header>
+      <ul id="records-list" class="records-list"></ul>
+    </section>
+
+    <!-- ============ 设置 ============ -->
+    <section id="screen-settings" class="screen">
+      <header class="screen-header">
+        <button class="btn-icon back" id="settings-back">←</button>
+        <h2>设置</h2>
+      </header>
+      <form id="settings-form" class="settings-form" onsubmit="return false">
+        <div class="setting-row">
+          <label for="set-theme">棋盘主题</label>
+          <select id="set-theme" name="theme" class="select">
+            <option value="classic">经典木纹</option>
+            <option value="jade">翡翠玉</option>
+            <option value="ink">水墨</option>
+          </select>
+        </div>
+        <div class="setting-row">
+          <label for="set-hints">显示可走点</label>
+          <input type="checkbox" id="set-hints" name="showHints">
+        </div>
+        <div class="setting-row">
+          <label for="set-last">上一步标记</label>
+          <input type="checkbox" id="set-last" name="showLastMove">
+        </div>
+        <div class="setting-row">
+          <label for="set-sound">音效</label>
+          <input type="checkbox" id="set-sound" name="soundEnabled">
+        </div>
+        <div class="setting-row">
+          <label for="set-piece">棋子风格</label>
+          <select id="set-piece" name="pieceStyle" class="select">
+            <option value="kaiti">书法体</option>
+            <option value="song">楷体</option>
+            <option value="li">隶书</option>
+          </select>
+        </div>
+        <div class="settings-actions">
+          <button type="button" id="settings-reset" class="btn btn-ghost">恢复默认</button>
+          <button type="button" id="settings-save" class="btn btn-primary">保存</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ============ 关于 ============ -->
+    <section id="screen-about" class="screen">
+      <header class="screen-header">
+        <button class="btn-icon back" id="about-back">←</button>
+        <h2>关于</h2>
+      </header>
+      <div class="about-content">
+        <h3>中国象棋联网对战</h3>
+        <p>本应用基于 PRD 规范实现，涵盖完整棋规引擎、人机对战 AI、本地双人、残局闯关等核心玩法。</p>
+        <h4>已实现</h4>
+        <ul>
+          <li>完整走法校验引擎（蹩马腿 / 塞象眼 / 炮架 / 飞将 / 自杀拦截 / 将死 / 困毙）</li>
+          <li>三档难度 AI（Minimax + Alpha-Beta 剪枝 + 位置评估表）</li>
+          <li>本地双人对战</li>
+          <li>6 关残局闯关</li>
+          <li>中文棋谱记录与复盘</li>
+          <li>悔棋 / 认输 / 求和 / 自然限着判和</li>
+          <li>三套棋盘主题</li>
+        </ul>
+        <h4>未实现（需要后端支持）</h4>
+        <ul>
+          <li>真实联网对战、匹配系统、断线重连</li>
+          <li>账号系统、好友系统、排行榜</li>
+          <li>ELO 积分与段位</li>
+        </ul>
+        <p class="about-note">规则引擎通过 51 项单元测试，覆盖 PRD 4.1 节 TC-RULE-001~012 全部场景。</p>
+      </div>
+    </section>
+
+    <!-- ============ 对局屏幕 ============ -->
+    <section id="screen-game" class="screen game-screen">
+      <header class="game-header">
+        <button class="btn-icon back" id="btn-back-menu" title="返回菜单">←</button>
+        <div class="game-status">
+          <span id="status-text" class="status-text">轮到红方走子</span>
+          <span id="move-count" class="move-count">第 1 回合</span>
+        </div>
+        <button class="btn-icon" id="btn-history" title="棋谱">📋</button>
+      </header>
+
+      <div id="endgame-banner" class="endgame-banner" style="display:none"></div>
+
+      <!-- 黑方信息 -->
+      <div id="info-black" class="player-info black">
+        <div class="player-avatar black-avatar">將</div>
+        <div class="player-meta">
+          <div id="black-name" class="player-name">黑方</div>
+          <div id="black-time" class="player-time">∞</div>
+        </div>
+      </div>
+
+      <!-- 棋盘 -->
+      <div id="board" class="board-container"></div>
+
+      <!-- 红方信息 -->
+      <div id="info-red" class="player-info red turn">
+        <div class="player-avatar red-avatar">帥</div>
+        <div class="player-meta">
+          <div id="red-name" class="player-name">红方</div>
+          <div id="red-time" class="player-time">∞</div>
+        </div>
+      </div>
+
+      <!-- 操作栏 -->
+      <div class="action-bar">
+        <button id="btn-undo" class="action-btn">
+          <span class="action-icon">↩</span>
+          <span class="action-label">悔棋</span>
+        </button>
+        <button id="btn-draw" class="action-btn">
+          <span class="action-icon">🤝</span>
+          <span class="action-label">求和</span>
+        </button>
+        <button id="btn-resign" class="action-btn">
+          <span class="action-icon">🏳</span>
+          <span class="action-label">认输</span>
+        </button>
+        <button id="btn-review" class="action-btn">
+          <span class="action-icon">◀▶</span>
+          <span class="action-label">复盘</span>
+        </button>
+      </div>
+
+      <!-- 棋谱侧栏 -->
+      <aside id="move-history-panel" class="move-history-panel">
+        <header class="panel-header">
+          <h3>棋谱</h3>
+          <button class="btn-icon close-panel" id="btn-history-close">×</button>
+        </header>
+        <ol id="move-list" class="move-list"></ol>
+      </aside>
+
+      <!-- 复盘面板 -->
+      <div id="review-panel" class="review-panel">
+        <div class="review-controls">
+          <button id="review-first" class="btn-icon" title="开始">⏮</button>
+          <button id="review-prev" class="btn-icon" title="上一步">◀</button>
+          <span id="review-step" class="review-step">0 / 0</span>
+          <button id="review-next" class="btn-icon" title="下一步">▶</button>
+          <button id="review-last" class="btn-icon" title="末尾">⏭</button>
+          <button id="review-exit" class="btn btn-ghost btn-sm">退出复盘</button>
+        </div>
+      </div>
+
+      <!-- 对局结束 overlay -->
+      <div id="game-over-overlay" class="overlay">
+        <div class="overlay-card">
+          <div id="game-over-title" class="overlay-title">红方胜</div>
+          <div id="game-over-subtitle" class="overlay-subtitle">将死</div>
+          <div class="overlay-actions">
+            <button id="game-over-review" class="btn btn-ghost">查看复盘</button>
+            <button id="game-over-menu" class="btn btn-primary">返回菜单</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- 通用：确认弹窗 -->
+  <div id="confirm" class="modal">
+    <div class="modal-card">
+      <div id="confirm-text" class="modal-text">确认？</div>
+      <div class="modal-actions">
+        <button id="confirm-cancel" class="btn btn-ghost">取消</button>
+        <button id="confirm-ok" class="btn btn-primary">确认</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 通用：Toast -->
+  <div id="toast" class="toast"></div>
+
+  <!-- 脚本 -->
+  <script src="js/engine.js"></script>
+  <script src="js/ai.js"></script>
+  <script src="js/board.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
